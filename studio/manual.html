@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>quasimusic studio - manual</title>
+<style>
+  :root {
+    --bg: #0b1020; --bg2: #0d1530;
+    --panel: rgba(255,255,255,0.035); --panel-edge: rgba(255,255,255,0.09);
+    --ink: #e9edf7; --ink-mid: #9aa6c2; --ink-dim: #5f6c8c;
+    --grid: rgba(255,255,255,0.05);
+    --accent: #ffb454; --good: #5ad19a; --warn: #ff8a6a;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--sans); color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 80% -10%, #16224a 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment: fixed; min-height: 100vh; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; font-size: 15px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 22px 80px; }
+
+  header.masthead {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--panel-edge); padding-bottom: 16px; margin-bottom: 6px;
+  }
+  .wordmark { font-family: var(--mono); font-size: 20px; letter-spacing: 0.04em; font-weight: 600; }
+  .wordmark b { color: var(--accent); font-weight: 600; }
+  .pill { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); border: 1px solid var(--panel-edge); border-radius: 999px; padding: 3px 10px; }
+  .spacer { flex: 1; }
+  .ghost {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-mid);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--panel-edge);
+    border-radius: 8px; padding: 8px 13px; cursor: pointer; transition: all .15s;
+    text-decoration: none; display: inline-block;
+  }
+  .ghost:hover { border-color: var(--ink-mid); color: var(--ink); }
+
+  h1 { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; margin: 30px 0 6px; }
+  .lede { color: var(--ink-mid); font-size: 15.5px; margin: 0 0 8px; }
+
+  h2 {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 38px 0 4px;
+    padding-top: 18px; border-top: 1px solid var(--panel-edge);
+  }
+  h3 { font-size: 16px; font-weight: 600; margin: 22px 0 2px; color: var(--ink); }
+  p { margin: 10px 0; }
+  a { color: var(--accent); }
+  strong { color: var(--ink); font-weight: 600; }
+
+  code { font-family: var(--mono); font-size: 0.88em; color: var(--ink);
+    background: rgba(255,255,255,0.06); border: 1px solid var(--panel-edge);
+    border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+
+  ul, ol { margin: 10px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  li strong { color: var(--accent); font-weight: 600; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: var(--radius);
+    padding: 4px 20px 16px; margin: 18px 0;
+  }
+  .panel.warn { border-color: rgba(255,138,106,0.4); }
+  .panel h2 { border-top: none; padding-top: 16px; margin-top: 8px; }
+
+  .toc { font-family: var(--mono); font-size: 12.5px; color: var(--ink-mid); columns: 2; column-gap: 28px; margin: 14px 0 4px; }
+  .toc a { color: var(--ink-mid); text-decoration: none; display: block; padding: 3px 0; }
+  .toc a:hover { color: var(--accent); }
+
+  .math { font-family: var(--mono); color: var(--ink); }
+  .backrow { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--panel-edge); }
+  footer { color: var(--ink-dim); font-size: 13px; margin-top: 30px; }
+  sup { font-size: 0.72em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="wordmark">quasi<b>music</b> studio</div>
+    <span class="pill">Manual</span>
+    <div class="spacer"></div>
+    <a class="ghost" href="./">Back to studio</a>
+  </header>
+
+  <h1>User manual</h1>
+  <p class="lede">quasimusic studio turns a symbolic substitution into self-similar music.</p>
+
+  <p>You define a substitution rule on a finite alphabet, the app computes the Perron-Frobenius
+  geometry of that rule, lays out the corresponding one-dimensional substitution tiling in
+  several layers, and plays each tile as a note. You can shape the sound, export a MIDI file,
+  and share a setup by link.</p>
+
+  <p>It is one self-contained HTML file. It needs no installation, no account, and no internet
+  connection once loaded. Open it by double-clicking, or visit the hosted version. The geometry
+  it produces is identical to the <code>quasimusic</code> Python package, so a setup here and the
+  same setup in the package generate the same tilings and the same note timings. The underlying
+  ideas are from R. Trevino, "Quasimusic: tilings and metre", Journal of Mathematics and the
+  Arts, 2022.</p>
+
+  <div class="toc">
+    <a href="#idea">The big idea</a>
+    <a href="#quickstart">Quick start</a>
+    <a href="#system">System</a>
+    <a href="#rule">Substitution rule</a>
+    <a href="#readout">Reading the output</a>
+    <a href="#matrix">Substitution matrix</a>
+    <a href="#charpoly">Characteristic polynomial</a>
+    <a href="#mixer">Layer mixer</a>
+    <a href="#sound">Sound</a>
+    <a href="#transport">Transport</a>
+    <a href="#tiling">The tiling view</a>
+    <a href="#midi">Exporting MIDI</a>
+    <a href="#share">Sharing a setup</a>
+    <a href="#recipes">Recipes</a>
+    <a href="#trouble">Troubleshooting</a>
+    <a href="#math">A little more math</a>
+  </div>
+
+  <h2 id="idea">The big idea in one paragraph</h2>
+  <p>A substitution replaces each symbol with a finite word over the same alphabet. Iterating it
+  builds longer and longer words with rigid self-similar structure. The substitution matrix
+  records how many of each symbol appears in each image; its leading (Perron-Frobenius)
+  eigenvalue and eigenvector set a natural length for each symbol's tile so that applying the
+  substitution scales the whole tiling by a single factor. Reading those tiles left to right in
+  time, and assigning a pitch or chord to each symbol, turns the tiling into a rhythm and a
+  melody. Stacking several substitution depths gives layers that share the same total length but
+  subdivide it at different rates, which is where the music gets its nested, quasi-periodic
+  feel.</p>
+
+  <div class="panel">
+  <h2 id="quickstart">Quick start</h2>
+  <ol>
+    <li>Open the app. It starts on the Fibonacci substitution (<code>0</code> maps to
+      <code>0 1</code>, and <code>1</code> maps to <code>0</code>).</li>
+    <li>Press <strong>Play</strong>. A playhead sweeps across the layers and you hear the
+      tiling.</li>
+    <li>Change the rule, the number of layers, or the tempo and press Play again.</li>
+    <li>When you have something you like, press <strong>Download MIDI</strong>, or
+      <strong>Copy share link</strong> to save the setup.</li>
+  </ol>
+  <p>If you hear nothing, click anywhere in the page once and press Play again. Browsers block
+  audio until you interact with the page; pressing Play counts, so this only ever bites on the
+  very first try.</p>
+  </div>
+
+  <h2 id="system">The controls: System</h2>
+  <p>This panel sets the structure of the piece.</p>
+  <ul>
+    <li><strong>Alphabet size.</strong> The number of symbols, from 2 to 20. Changing it adds or
+      removes rows in the rule editor and reconciles the rest of the state.</li>
+    <li><strong>Layers.</strong> How many stacked tilings to build, from 1 to 10. The top layer
+      is the finest; each layer below it is one substitution coarser.</li>
+    <li><strong>Iterations.</strong> How many times the substitution is applied to build the
+      finest layer (written S<sup>N</sup>). Its minimum is pinned to the number of layers,
+      because you cannot show more layers than you have iterations. The maximum is 16.</li>
+    <li><strong>Seed symbol.</strong> The symbol the whole construction starts from.</li>
+    <li><strong>Tempo.</strong> In beats per minute, from 20 to 320. Tempo scales every tile
+      duration, so higher tempo means a shorter piece.</li>
+  </ul>
+  <p>A practical note on iterations: the finest layer has as many tiles as the length of
+  S<sup>N</sup>, which grows quickly. If that exceeds 5000 tiles the app stops drawing and asks
+  you to lower iterations, so the browser stays responsive. Rules with a larger
+  Perron-Frobenius value reach that ceiling at lower iteration counts.</p>
+
+  <h2 id="rule">Substitution rule</h2>
+  <p>One row per symbol. Each row shows the symbol's colour and number, and a text box for its
+  image. Type the image as symbols separated by spaces, for example <code>0 1</code>. Commas
+  work too. The image must be non-empty and use only symbols that exist in the current alphabet.
+  If you type something invalid the box turns red and the app keeps the last valid rule until
+  you fix it.</p>
+
+  <h2 id="readout">Reading the output</h2>
+  <p>The readout strip across the top reports the geometry.</p>
+  <ul>
+    <li><strong>Lambda Perron-Frobenius.</strong> The leading eigenvalue of the substitution
+      matrix. It is the factor by which one substitution stretches the tiling, and it sets the
+      ratio between adjacent layers.</li>
+    <li><strong>Primitive.</strong> Whether the substitution matrix is primitive. A green
+      "yes (k=...)" reports the power at which the matrix first becomes strictly positive. A red
+      "no" means no such power exists, and a warning bar appears.</li>
+    <li><strong>Total length.</strong> The duration of the piece in seconds. All layers share
+      this length.</li>
+  </ul>
+
+  <h2 id="matrix">Substitution matrix</h2>
+  <p>The matrix M where the entry in row i, column k counts how many times symbol k appears in
+  the image of symbol i. Positive entries are highlighted. This is the object whose spectral
+  data drives everything else.</p>
+
+  <h2 id="charpoly">Characteristic polynomial</h2>
+  <p>The polynomial <span class="math">det(&lambda;I &minus; M)</span>, shown with exact integer
+  coefficients (for example <span class="math">&lambda;<sup>2</sup> &minus; &lambda; &minus;
+  1</span> for Fibonacci). The Perron-Frobenius value in the readout is its largest real
+  root.</p>
+
+  <h2 id="mixer">Layer mixer</h2>
+  <p>This is where you control sound per layer. A <strong>Lite / Full synth</strong> switch sits
+  at the top.</p>
+  <p>In both modes, each layer has a channel strip on the left with a <strong>volume
+  slider</strong> (live; move it while the piece plays and hear the balance change) and a
+  <strong>waveform selector</strong> (triangle, sine, saw, or square).</p>
+  <p>In <strong>Full synth</strong> mode each strip also gets an envelope:</p>
+  <ul>
+    <li><strong>A</strong>, attack, in milliseconds: how long the note takes to reach full
+      level.</li>
+    <li><strong>D</strong>, decay, in milliseconds: how long it takes to fall from full level to
+      the sustain level.</li>
+    <li><strong>S</strong>, sustain, as a percentage: the level held for the rest of the
+      note.</li>
+    <li><strong>R</strong>, release, in milliseconds: how long the note takes to fade after its
+      tile ends.</li>
+  </ul>
+  <p>Envelope edits take effect the next time you press Play, because notes are scheduled with
+  their envelopes at the moment playback starts. Volume changes, by contrast, are immediate.</p>
+  <p>The strip layout adapts to whether you are editing pitches. In Auto mode each strip shows
+  that layer's pitch map, listing which note each symbol plays. In Custom chord mode the editable
+  chord cells appear to the right of each strip, so a row is one layer's volume, timbre,
+  envelope, and chords together. With many symbols the chord area scrolls sideways while the
+  channel strip stays pinned on the left.</p>
+
+  <h2 id="sound">Sound</h2>
+  <p>This panel decides where pitches come from.</p>
+  <ul>
+    <li><strong>Auto from scale.</strong> Each symbol is mapped to a degree of the chosen scale,
+      and each layer is placed in its own octave (finest highest). Set the Root note and the
+      Scale (major, minor, pentatonic, whole tone, octatonic, or chromatic) and the whole piece
+      is pitched for you.</li>
+    <li><strong>Custom chords.</strong> You assign an explicit chord to every symbol on every
+      layer, mirroring the per-layer, per-symbol note assignment in the original code. In a chord
+      cell, type MIDI note numbers (<code>60</code> is middle C) or note names (for example
+      <code>C4 E4 G4</code>). An empty cell is a rest. The <strong>Fill chords from scale</strong>
+      button seeds the whole grid from the current root and scale so you have a musical starting
+      point to edit rather than a blank grid.</li>
+  </ul>
+  <p>Master Volume sits at the bottom and scales everything.</p>
+
+  <h2 id="transport">Transport</h2>
+  <ul>
+    <li><strong>Play and Stop.</strong> Play schedules the whole piece and starts the playhead.
+      There is a ceiling of 6000 sounding notes; above it, playback is declined with a message,
+      and you should lower layers or iterations or use smaller chords.</li>
+    <li><strong>Download MIDI.</strong> Saves <code>quasimusic.mid</code>.</li>
+    <li><strong>Copy share link.</strong> Puts the entire setup into a link.</li>
+  </ul>
+
+  <h2 id="tiling">The tiling view</h2>
+  <p>The stacked strips are the heart of the tool. The top strip is the finest layer,
+  S<sup>N</sup>. Each strip below it is one substitution coarser, and every strip spans the same
+  total width because all layers have the same length. Tiles are coloured by symbol; the legend
+  maps colours to symbols. Hover a tile to read its symbol, its onset in seconds, and its
+  duration. During playback a vertical playhead sweeps across all layers and the tile currently
+  sounding in each layer is highlighted.</p>
+  <p>A warning bar appears above the matrix when the rule is not primitive, or when it has no
+  positive Perron-Frobenius eigenvector. In those cases the durations may not be well defined or
+  unique, and you should read the tiling with caution. Primitive rules are the well-behaved case
+  and are what the construction assumes.</p>
+
+  <h2 id="midi">Exporting MIDI</h2>
+  <p>Download MIDI writes a standard MIDI file built from the current setup:</p>
+  <ul>
+    <li>One track per layer.</li>
+    <li>Each layer on its own MIDI channel, so a DAW separates them cleanly.</li>
+    <li>A channel-volume control per layer that matches the mixer, so the balance you set
+      carries over.</li>
+    <li>A tempo of 120 BPM with 480 ticks per quarter note. The note timings in seconds come
+      from the same geometry the app plays, so the file matches what you hear.</li>
+  </ul>
+  <p>What does not travel into MIDI: the waveform and the ADSR envelope. MIDI carries notes and a
+  few controllers, not synthesis. In a DAW you would choose an instrument for each track instead,
+  which is the natural equivalent. This is the same setup as the <code>quasimusic</code> Python
+  package, so exports from the app and the package are consistent.</p>
+
+  <h2 id="share">Sharing a setup</h2>
+  <p>Copy share link encodes the whole setup, the rule, every slider, the sound mode, the
+  per-layer mix, the envelopes, and any custom chords, into the page address and copies it to
+  your clipboard. Open that link and the app rebuilds exactly that setup. This is the simplest
+  way to save a piece or send one to someone, and it needs no files. The link can get long if you
+  have hand-edited a large chord grid, which is expected; it still pastes fine.</p>
+
+  <h2 id="recipes">Recipes</h2>
+  <h3>Recreate the Fibonacci tiling</h3>
+  <p>Alphabet 2, rule <code>0</code> maps to <code>0 1</code> and <code>1</code> maps to
+  <code>0</code>, seed 0. The characteristic polynomial reads
+  <span class="math">&lambda;<sup>2</sup> &minus; &lambda; &minus; 1</span> and the
+  Perron-Frobenius value is the golden ratio.</p>
+  <h3>Try the tribonacci rule</h3>
+  <p>Alphabet 3, with <code>0</code> maps to <code>0 1</code>, <code>1</code> maps to
+  <code>0 2</code>, <code>2</code> maps to <code>0</code>. The Perron-Frobenius value is the
+  tribonacci constant, about 1.8393.</p>
+  <h3>Build your own</h3>
+  <p>Pick an alphabet size, give every symbol an image, and watch the Primitive badge. If it
+  stays red, add cross-references between symbols until every symbol can eventually reach every
+  other; that is what primitivity means in practice.</p>
+  <h3>Make the layers feel different</h3>
+  <p>Switch the mixer to Full synth and give the bass (coarse) layers slow attacks and long
+  releases, and the finest layer a short, percussive envelope. Set different waveforms per layer
+  so the lines separate by timbre as well as register.</p>
+
+  <div class="panel warn">
+  <h2 id="trouble">Troubleshooting</h2>
+  <p><strong>No sound.</strong> Click the page once, then press Play. If still silent, raise
+  Master Volume and the per-layer volumes, and confirm your system output is not muted.</p>
+  <p><strong>The tiling area says there are too many tiles.</strong> Lower Iterations. Rules with
+  a large Perron-Frobenius value reach the tile ceiling quickly.</p>
+  <p><strong>Playback is declined for too many notes.</strong> Lower Layers or Iterations, or use
+  smaller chords in Custom mode.</p>
+  <p><strong>A red warning bar appears.</strong> The rule is not primitive (or has no positive
+  eigenvector). The piece may still play, but the durations are not on firm footing. Adjust the
+  rule so every symbol can reach every other.</p>
+  <p><strong>A chord cell or rule box is red.</strong> The text is not valid. For rules, use only
+  existing symbol numbers separated by spaces. For chords, use MIDI numbers 0 to 127 or note
+  names like <code>C4</code>; an empty cell is a rest.</p>
+  <p><strong>The chord grid runs off the side.</strong> That is the honest shape of a
+  layers-by-symbols grid at large alphabets. Scroll it sideways; the channel strips stay
+  pinned.</p>
+  </div>
+
+  <h2 id="math">A little more math, for the curious</h2>
+  <p>The substitution matrix M is non-negative. When the substitution is primitive, some power of
+  M is strictly positive, and the Perron-Frobenius theorem guarantees a simple largest eigenvalue
+  <span class="math">&lambda; &gt; 0</span> with a strictly positive eigenvector. The app checks
+  primitivity by taking boolean reachability powers of M up to the Wielandt bound
+  <span class="math">(A &minus; 1)<sup>2</sup> + 1</span>, which is exactly how far you must look
+  before concluding a rule is not primitive. It uses boolean powers rather than the literal
+  matrix powers so the test never overflows, even for large alphabets.</p>
+  <p>The right Perron-Frobenius eigenvector gives each symbol a base tile length, normalised so
+  that the whole construction has a chosen total duration at the chosen tempo. Applying the
+  substitution once multiplies the tiling's scale by <span class="math">&lambda;</span>, which is
+  why each coarser layer is a factor of <span class="math">&lambda;</span> longer per tile yet
+  the layers share a total length. For the full development, see the paper cited at the top.</p>
+
+  <div class="backrow">
+    <a class="ghost" href="./">Back to studio</a>
+  </div>
+
+  <footer>Built from the quasimusic project by R. Trevino. The web app reimplements the geometry
+  of the <code>quasimusic</code> Python package in the browser and adds interactive visualisation
+  and sound.</footer>
+</div>
+</body>
+</html>
